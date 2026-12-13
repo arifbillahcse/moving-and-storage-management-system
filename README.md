@@ -1,5 +1,5 @@
 # Job Tracker
- 
+
 **Moving & Storage Management System for BH Relocation / American Pro Van Line**
 
 Built by **Softorio** (Web & Custom Software Development) · Support: **support@softorio.com**
@@ -110,6 +110,10 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 ---
 
 ## 3. How a job moves through the company
+
+<p align="center">
+  <img src="docs/images/job-workflow.svg" alt="Job status workflow: Booked, Stage, In Transit, Delivered, with On Hold and Cancelled" width="100%">
+</p>
 
 ```mermaid
 flowchart LR
