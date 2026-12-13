@@ -1,0 +1,1024 @@
+/* Inter, self-hosted (SIL OFL licence in /assets/fonts/Inter-LICENSE.txt). font-display: swap shows text immediately in the system font. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Inter-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/Inter-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/Inter-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Inter-Bold.woff2") format("woff2"); }
+
+/* Job Tracker theme layer on top of Bootstrap 5.3.
+   Colours are CSS variables so the whole app can be re-branded in one place. */
+
+:root {
+    --jt-primary: #1f4b99;
+    --jt-primary-hover: #183c7a;
+    --jt-sidebar-bg: #0f1b2d;
+    --jt-sidebar-text: #aab7cb;
+    --jt-sidebar-active-bg: rgba(255, 255, 255, 0.09);
+    --jt-canvas: #f3f5f9;
+    --jt-card-border: #e3e8f0;
+    --jt-text: #1c2536;
+    --jt-muted: #586174;
+
+    /* Section colours from the client's sheet: amber / rose / green / grey-green */
+    --jt-booked: #4338ca;
+    --jt-booked-bg: #e0e7ff;
+    --jt-future: #0f766e;
+    --jt-future-bg: #ccfbf1;
+    --jt-ready: #b45309;
+    --jt-ready-bg: #fef3c7;
+    --jt-later: #be123c;
+    --jt-later-bg: #ffe4e6;
+    --jt-stage: #7e22ce;
+    --jt-stage-bg: #f3e8ff;
+    --jt-transit: #15803d;
+    --jt-transit-bg: #dcfce7;
+    --jt-delivered: #475569;
+    --jt-delivered-bg: #e2e8f0;
+
+    --jt-sidebar-width: 15.5rem;
+    --jt-radius: 0.65rem;
+
+    --bs-primary: var(--jt-primary);
+    --bs-primary-rgb: 31, 75, 153;
+    --bs-link-color: var(--jt-primary);
+    --bs-link-hover-color: var(--jt-primary-hover);
+    --bs-body-color: var(--jt-text);
+    --bs-body-font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-border-radius: 0.5rem;
+}
+
+body {
+    background: var(--jt-canvas);
+    color: var(--jt-text);
+    font-feature-settings: "tnum" 1, "cv11" 1; /* tabular numbers keep job #, dates and money aligned */
+    -webkit-font-smoothing: antialiased;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--jt-primary);
+    --bs-btn-border-color: var(--jt-primary);
+    --bs-btn-hover-bg: var(--jt-primary-hover);
+    --bs-btn-hover-border-color: var(--jt-primary-hover);
+    --bs-btn-active-bg: var(--jt-primary-hover);
+    --bs-btn-active-border-color: var(--jt-primary-hover);
+    --bs-btn-disabled-bg: var(--jt-primary);
+    --bs-btn-disabled-border-color: var(--jt-primary);
+    font-weight: 500;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #4b5565;
+    --bs-btn-border-color: #aeb6c4;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--jt-primary);
+    --bs-btn-border-color: var(--jt-primary);
+    --bs-btn-hover-bg: var(--jt-primary);
+    --bs-btn-hover-border-color: var(--jt-primary);
+    --bs-btn-active-bg: var(--jt-primary-hover);
+    --bs-btn-active-border-color: var(--jt-primary-hover);
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus-visible {
+    border-color: var(--jt-primary);
+    box-shadow: 0 0 0 0.2rem rgba(31, 75, 153, 0.18);
+}
+
+.icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+    vertical-align: -0.2em;
+}
+
+/* ---------- App shell ---------- */
+
+.jt-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.jt-main {
+    flex: 1 1 auto;
+    min-width: 0; /* lets wide tables scroll inside the card instead of stretching the page */
+    display: flex;
+    flex-direction: column;
+}
+
+.jt-sidebar {
+    background: var(--jt-sidebar-bg);
+    color: var(--jt-sidebar-text);
+    --bs-offcanvas-width: 17rem;
+    --bs-offcanvas-bg: var(--jt-sidebar-bg);
+    --bs-offcanvas-color: var(--jt-sidebar-text);
+}
+
+@media (min-width: 992px) {
+    .jt-sidebar {
+        flex: 0 0 var(--jt-sidebar-width);
+        width: var(--jt-sidebar-width);
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        /* Bootstrap's .offcanvas-lg makes itself transparent from lg up. */
+        background-color: var(--jt-sidebar-bg) !important;
+    }
+}
+
+.jt-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.15rem 1.25rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #fff;
+    text-decoration: none;
+}
+
+.jt-brand .icon {
+    width: 1.4em;
+    height: 1.4em;
+    color: #7fb0ff;
+}
+
+.jt-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.jt-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.5rem;
+    color: var(--jt-sidebar-text);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.jt-nav-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+}
+
+.jt-nav-link.active {
+    background: var(--jt-sidebar-active-bg);
+    color: #fff;
+}
+
+.jt-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid var(--jt-card-border);
+}
+
+.jt-page-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--jt-card-border);
+    background: #fff;
+}
+
+.jt-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    font-weight: 500;
+}
+
+.jt-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--jt-primary);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.jt-content {
+    flex: 1 1 auto;
+    padding: 1.25rem 1rem;
+}
+
+@media (min-width: 768px) {
+    .jt-content {
+        padding: 1.75rem 2rem;
+    }
+
+    .jt-topbar {
+        padding: 0.5rem 2rem;
+    }
+}
+
+.jt-footer {
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--jt-muted);
+}
+
+/* ---------- Cards ---------- */
+
+.jt-card {
+    border: 1px solid var(--jt-card-border);
+    border-radius: var(--jt-radius);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.jt-card .card-header {
+    border-bottom: 1px solid var(--jt-card-border);
+    padding: 0.9rem 1.15rem;
+}
+
+.jt-alert {
+    border-radius: var(--jt-radius);
+}
+
+/* ---------- Auth pages ---------- */
+
+.jt-auth {
+    background: linear-gradient(160deg, #0f1b2d 0%, #1f4b99 100%);
+    min-height: 100vh;
+}
+
+.jt-auth-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+}
+
+.jt-auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.jt-auth-brand .icon {
+    width: 1.5em;
+    height: 1.5em;
+    color: #7fb0ff;
+}
+
+.jt-auth-card {
+    width: 100%;
+    max-width: 26rem;
+    border: 0;
+    border-radius: 0.9rem;
+}
+
+.jt-error-code {
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--jt-primary);
+    opacity: 0.85;
+}
+
+/* ---------- Status badges (used from Phase 2 on) ---------- */
+
+.jt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.jt-badge-booked { background: #e0e7ff; color: #3730a3; }
+.jt-badge-ready { background: var(--jt-ready-bg); color: var(--jt-ready); }
+.jt-badge-later { background: var(--jt-later-bg); color: var(--jt-later); }
+.jt-badge-stage { background: var(--jt-stage-bg); color: var(--jt-stage); }
+.jt-badge-transit { background: var(--jt-transit-bg); color: var(--jt-transit); }
+.jt-badge-delivered { background: var(--jt-delivered-bg); color: var(--jt-delivered); }
+.jt-badge-hold { background: #fef9c3; color: #854d0e; }
+.jt-badge-cancelled { background: #f1f5f9; color: #4b5565; text-decoration: line-through; }
+
+/* ---------- Responsive table -> cards (used from Phase 2 on) ----------
+   Add class "table-cards" and a data-label="Column" attribute on every <td>. */
+
+@media (max-width: 767.98px) {
+    .table-cards thead {
+        display: none;
+    }
+
+    .table-cards,
+    .table-cards tbody,
+    .table-cards tr,
+    .table-cards td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-cards tr {
+        margin-bottom: 0.85rem;
+        padding: 0.5rem 0.9rem;
+        background: #fff;
+        border: 1px solid var(--jt-card-border);
+        border-radius: var(--jt-radius);
+    }
+
+    .table-cards td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.4rem 0;
+        border: 0;
+        text-align: right;
+    }
+
+    .table-cards td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-weight: 600;
+        color: var(--jt-muted);
+        text-align: left;
+    }
+}
+
+/* ---------- Lists, details and forms (Phase 2) ---------- */
+
+.jt-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.jt-table thead th {
+    padding: 0.8rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--jt-card-border);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--jt-muted);
+    white-space: nowrap;
+}
+
+.jt-table tbody td {
+    padding: 0.8rem 1rem;
+    border-color: var(--jt-card-border);
+}
+
+.jt-table.table-hover > tbody > tr:hover > * {
+    background-color: #f8fafc;
+}
+
+.jt-jobno {
+    white-space: nowrap;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.jt-actions {
+    white-space: nowrap;
+}
+
+.jt-actions form {
+    display: inline;
+}
+
+/* A cell that holds several lines (name + phone, carrier + driver) is one flex item in the phone card layout. */
+.jt-stack {
+    min-width: 0;
+}
+
+.jt-stack > .jt-subtle {
+    margin-top: 0.1rem;
+}
+
+@media (min-width: 768px) {
+    /* Keep the one-click button on screen: tighter cells, and View/Edit may drop under it instead of widening the table. */
+    .jt-table th,
+    .jt-table td {
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+    }
+
+    .jt-table td.jt-actions {
+        white-space: normal;
+        min-width: 11.5rem;
+    }
+
+    .jt-table td.jt-actions .btn + .btn,
+    .jt-table td.jt-actions form + .btn {
+        margin-top: 0.25rem;
+    }
+    /* When a list is wider than the screen it scrolls sideways, but the actions column stays pinned at the right edge,
+       so Move to In Transit / Mark as Delivered are always in reach. */
+    .jt-table.table-cards thead th:last-child,
+    .jt-table.table-cards td.jt-actions {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+        background-color: #fff;
+        box-shadow: -10px 0 8px -10px rgba(15, 27, 45, 0.3);
+    }
+
+    .jt-table.table-cards thead th:last-child {
+        background-color: #f8fafc;
+    }
+
+    .jt-table.table-hover > tbody > tr:hover > td.jt-actions {
+        background-color: #f6f8fb;
+    }
+}
+
+.jt-notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.jt-empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.jt-empty-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0.75rem;
+    color: #98a2b3;
+}
+
+.invalid-feedback {
+    font-size: 0.85rem;
+}
+
+@media (max-width: 767.98px) {
+    .jt-table.table-cards tbody td {
+        padding: 0.4rem 0;
+    }
+
+    .jt-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    .jt-form-actions {
+        position: sticky;
+        bottom: 0;
+        padding: 0.75rem 0;
+        background: var(--jt-canvas);
+    }
+}
+
+/* ---------- Sections, dashboard and workflow (Phase 3) ---------- */
+
+/* Section tabs */
+.jt-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.jt-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--jt-card-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--jt-text);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.jt-tab:hover {
+    border-color: #c5cedd;
+    color: var(--jt-text);
+}
+
+.jt-tab-count {
+    min-width: 1.6rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: #eef1f6;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.jt-tab.active { color: #fff; border-color: transparent; background: var(--jt-primary); }
+.jt-tab.active .jt-tab-count { background: rgba(0, 0, 0, 0.22); color: #fff; }
+.jt-tab-calendar.active { background: var(--jt-future); }
+.jt-tab-booked.active { background: var(--jt-booked); }
+.jt-tab-future.active { background: var(--jt-future); }
+.jt-tab-ready.active { background: var(--jt-ready); }
+.jt-tab-later.active { background: var(--jt-later); }
+.jt-tab-stage.active { background: var(--jt-stage); }
+.jt-tab-transit.active { background: var(--jt-transit); }
+.jt-tab-delivered.active { background: var(--jt-delivered); }
+
+/* Search and filters */
+.jt-search {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.jt-more-filters summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--jt-primary);
+    list-style: none;
+}
+
+.jt-more-filters summary::-webkit-details-marker { display: none; }
+
+.jt-sort {
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.jt-sort .icon { width: 0.9em; height: 0.9em; opacity: 0.4; }
+.jt-sort.active .icon { opacity: 1; color: var(--jt-primary); }
+.jt-sort:hover { color: var(--jt-primary); }
+
+.jt-section-note { max-width: 46rem; }
+
+/* Chips, small text */
+.jt-chip {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.jt-chip-ready { background: var(--jt-ready-bg); color: #92400e; }
+.jt-chip-later { background: #eef1f6; color: var(--jt-muted); }
+.jt-chip-warning { background: #fde68a; color: #92400e; }
+.jt-chip-danger { background: var(--jt-later-bg); color: var(--jt-later); }
+
+.jt-subtle { font-size: 0.78rem; color: var(--jt-muted); }
+.jt-date { font-variant-numeric: tabular-nums; }
+.jt-money { font-variant-numeric: tabular-nums; }
+.jt-tel { text-decoration: none; white-space: nowrap; }
+.jt-tel .icon { width: 0.95em; height: 0.95em; }
+
+/* Dashboard stat cards */
+.jt-stat {
+    --tone: var(--jt-primary);
+    --tone-bg: #e3ebfa;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--jt-card-border);
+    border-left: 4px solid var(--tone);
+    border-radius: var(--jt-radius);
+    background: #fff;
+    color: var(--jt-text);
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.jt-stat:hover {
+    color: var(--jt-text);
+    box-shadow: 0 6px 16px rgba(16, 24, 40, 0.1);
+    transform: translateY(-1px);
+}
+
+.jt-stat-booked { --tone: var(--jt-booked); --tone-bg: var(--jt-booked-bg); }
+.jt-stat-future { --tone: var(--jt-future); --tone-bg: var(--jt-future-bg); }
+.jt-stat-ready { --tone: var(--jt-ready); --tone-bg: var(--jt-ready-bg); }
+.jt-stat-later { --tone: var(--jt-later); --tone-bg: var(--jt-later-bg); }
+.jt-stat-stage { --tone: var(--jt-stage); --tone-bg: var(--jt-stage-bg); }
+.jt-stat-transit { --tone: var(--jt-transit); --tone-bg: var(--jt-transit-bg); }
+.jt-stat-delivered { --tone: var(--jt-delivered); --tone-bg: var(--jt-delivered-bg); }
+
+.jt-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin-bottom: 0.35rem;
+    border-radius: 0.55rem;
+    background: var(--tone-bg);
+    color: var(--tone);
+}
+
+.jt-stat-value { font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.jt-stat-label { font-weight: 600; }
+.jt-stat-hint { font-size: 0.78rem; color: var(--jt-muted); }
+
+.jt-joblist .list-group-item,
+.jt-activity .list-group-item { padding: 0.8rem 1.15rem; }
+
+/* Workflow history timeline */
+.jt-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.25rem;
+    border-left: 2px solid var(--jt-card-border);
+}
+
+.jt-timeline-item {
+    --dot: #94a3b8;
+    position: relative;
+    padding-bottom: 1.15rem;
+}
+
+.jt-timeline-item:last-child { padding-bottom: 0; }
+
+.jt-timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.72rem;
+    top: 0.3rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 0 1px var(--dot);
+}
+
+.jt-timeline-stage { --dot: var(--jt-stage); }
+.jt-timeline-transit { --dot: var(--jt-transit); }
+.jt-timeline-delivered { --dot: var(--jt-delivered); }
+.jt-timeline-hold { --dot: #ca8a04; }
+.jt-timeline-cancelled { --dot: #94a3b8; }
+.jt-timeline-booked { --dot: #4f46e5; }
+
+.jt-timeline-head .icon { width: 0.95em; height: 0.95em; color: var(--jt-muted); }
+
+.jt-note {
+    padding: 0.35rem 0.75rem;
+    border-left: 3px solid var(--jt-card-border);
+    background: #f8fafc;
+    color: var(--jt-text);
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 767.98px) {
+    .jt-tabs { margin-right: -1rem; padding-right: 1rem; }
+    .jt-stat-value { font-size: 1.6rem; }
+}
+
+/* ---------- Administration (Phase 4) ---------- */
+
+.jt-nav-heading {
+    padding: 0.9rem 0.85rem 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3bc;
+}
+
+.jt-badge-neutral { background: #e2e8f0; color: #475569; }
+
+.jt-secret {
+    background: #fffbeb;
+}
+
+.jt-secret-value {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid #fcd34d;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: var(--jt-text);
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    user-select: all;
+    overflow-wrap: anywhere;
+}
+
+/* Permission matrix: the permission column stays visible while the role columns scroll sideways on small screens. */
+.jt-matrix th,
+.jt-matrix td {
+    padding: 0.6rem 0.75rem;
+    vertical-align: middle;
+}
+
+.jt-matrix thead th {
+    background: #f8fafc;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.jt-matrix .jt-matrix-group th {
+    background: #eef2f7;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--jt-muted);
+}
+
+.jt-matrix-perm {
+    min-width: 15rem;
+    max-width: 22rem;
+}
+
+.jt-matrix .form-check-input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.jt-matrix .form-check-input:disabled {
+    cursor: not-allowed;
+}
+
+@media (max-width: 991.98px) {
+    .jt-matrix tbody th.jt-matrix-perm,
+    .jt-matrix thead th.jt-matrix-perm {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #fff;
+        min-width: 11rem;
+        box-shadow: 1px 0 0 var(--jt-card-border);
+    }
+
+    .jt-matrix thead th.jt-matrix-perm {
+        background: #f8fafc;
+    }
+}
+
+/* ---------- Layout fixes found by browser testing (Phase 6) ---------- */
+
+/* The visually-hidden "Actions" header is absolutely positioned. Without a positioned ancestor it escapes the
+   scroll container and makes the whole page scroll sideways; making the container its containing block clips it. */
+.table-responsive {
+    position: relative;
+}
+
+/* ---------- Import / export (Phase 5) ---------- */
+
+.jt-steps {
+    margin: 0 0 1.25rem;
+    padding-left: 1.2rem;
+    color: var(--jt-text);
+}
+
+.jt-steps li { margin-bottom: 0.4rem; }
+
+
+/* ---------- Accessibility and print (Phase 6) ---------- */
+.jt-skip-link {
+    position: absolute;
+    left: 0.75rem;
+    top: -4rem;
+    z-index: 2000;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--jt-primary);
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(15, 27, 45, 0.25);
+}
+
+.jt-skip-link:focus { top: 0.75rem; }
+
+.jt-content:focus { outline: none; }
+
+a:focus-visible,
+.form-check-input:focus-visible,
+.jt-tab:focus-visible,
+.jt-nav-link:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #5b8def;
+    outline-offset: 2px;
+    border-radius: 0.35rem;
+}
+
+.jt-sidebar a:focus-visible { outline-color: #9db9f2; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media print {
+    .jt-sidebar, .jt-topbar, .jt-footer, .jt-skip-link, .btn, .jt-filters, .jt-tabs, .pagination,
+    .dropdown, .modal, .alert .btn-close { display: none !important; }
+    body, .jt-main { background: #fff !important; }
+    .jt-shell, .jt-main { display: block !important; }
+    .jt-content { padding: 0 !important; }
+    .card, .jt-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+    a { color: inherit !important; text-decoration: none !important; }
+    .table-responsive { overflow: visible !important; }
+}
+
+/* Minimum column widths for the trip form's job table (no inline styles: the CSP forbids them). */
+.jt-w6 { min-width: 6rem; }
+.jt-w65 { min-width: 6.5rem; }
+.jt-w9 { min-width: 9rem; }
+.jt-w12 { min-width: 12rem; }
+
+
+/* The Jobs lists carry every field of a job, so they are set smaller and tighter than other tables: all columns on one screen. */
+@media (min-width: 768px) {
+    .jt-table.jt-compact { font-size: 0.8125rem; }
+    .jt-table.jt-compact thead th { padding: 0.55rem 0.4rem; font-size: 0.66rem; letter-spacing: 0.02em; white-space: normal; vertical-align: bottom; }
+    .jt-table.jt-compact thead th .jt-sort { display: inline; }
+    .jt-table.jt-compact tbody td { padding: 0.5rem 0.4rem; }
+    .jt-table.jt-compact .jt-subtle { font-size: 0.72rem; }
+    .jt-table.jt-compact .badge, .jt-table.jt-compact .jt-chip { font-size: 0.68rem; }
+    .jt-table.jt-compact td.jt-actions .btn { padding: 0.2rem 0.45rem; font-size: 0.75rem; }
+    .jt-table.jt-compact td.jt-actions { min-width: 0; }
+    .jt-table.jt-compact .jt-sort-sep { opacity: 0.5; }
+}
+
+/* Labels inside the stacked cells of the Jobs lists (Pick, Est, Dep, Grand, BH, Paid ...). */
+.jt-k { color: var(--jt-muted); font-size: 0.7rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; margin-right: 0.15rem; }
+
+/* Desktop menu toggle: hiding the left menu gives a wide table about 250 px more room. */
+@media (min-width: 992px) {
+    html.jt-menu-hidden .jt-sidebar { display: none; }
+}
+
+/* A label and its figure stay on one line in the money / cubic-feet cells of the Jobs lists. */
+@media (min-width: 768px) {
+    .jt-table.jt-compact td.text-md-end .jt-stack > div { white-space: nowrap; }
+}
+
+/* A very long Job # (or foreman / trip / broker name) wraps inside its column instead of pushing the list off the screen. */
+.jt-table.jt-compact .jt-jobno,
+.jt-table.jt-compact td { overflow-wrap: anywhere; }
+
+/* Pickup calendar (Jobs > Calendar): a Sunday-first month grid; on a phone each day with jobs becomes a row of a list. */
+.jt-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--jt-card-border); border: 1px solid var(--jt-card-border); border-radius: 0.5rem; overflow: hidden; }
+.jt-cal-head { background: #1e5a2e; color: #fff; font-weight: 600; font-size: 0.8rem; text-align: center; padding: 0.4rem 0.25rem; }
+.jt-cal-day { background: #fff; min-height: 7.5rem; padding: 0.35rem; min-width: 0; }
+.jt-cal-blank { background: #f8fafc; }
+.jt-cal-today { background: #fffbeb; box-shadow: inset 0 0 0 2px #f59e0b; }
+.jt-cal-date { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.3rem; }
+.jt-cal-num { font-weight: 700; color: var(--jt-primary); }
+.jt-cal-dow { display: none; color: var(--jt-muted); font-size: 0.8rem; }
+.jt-cal-count { margin-left: auto; background: var(--jt-primary); color: #fff; border-radius: 999px; font-size: 0.7rem; font-weight: 600; padding: 0 0.45rem; }
+.jt-cal-job { border: 1px solid var(--jt-card-border); border-radius: 0.375rem; background: #f8fafc; padding: 0.3rem 0.4rem; margin-bottom: 0.3rem; font-size: 0.78rem; overflow-wrap: anywhere; }
+.jt-cal-job-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; }
+.jt-cal-ord { background: #fef3c7; color: #92400e; border-radius: 0.25rem; font-weight: 700; font-size: 0.7rem; padding: 0 0.3rem; }
+.jt-cal-time { color: #166534; font-weight: 600; font-size: 0.72rem; }
+.jt-cal-checks { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: 0.2rem; }
+.jt-cal-check { background: #dcfce7; color: #166534; border-radius: 0.25rem; font-size: 0.68rem; font-weight: 600; padding: 0 0.3rem; }
+@media (max-width: 767.98px) {
+    .jt-cal { display: block; background: transparent; border: 0; }
+    .jt-cal-head, .jt-cal-blank, .jt-cal-empty { display: none; }
+    .jt-cal-day { border: 1px solid var(--jt-card-border); border-radius: 0.5rem; margin-bottom: 0.5rem; min-height: 0; }
+    .jt-cal-dow { display: inline; }
+}
+@media print { .jt-cal-day { min-height: 0; } }
+.jt-cal-2nd { background: #ede9fe; color: #5b21b6; border-radius: 0.25rem; font-size: 0.68rem; font-weight: 700; padding: 0 0.3rem; }
+.jt-cal-job-second { border-style: dashed; border-color: #a78bfa; }
+.jt-cal-more { color: var(--jt-muted); font-size: 0.8rem; font-weight: 500; }
+
+/* Carrier / driver statement (v1.11.0) */
+.jt-statement-sum { max-width: 24rem; border: 1px solid var(--jt-card-border); border-radius: 0.5rem; overflow: hidden; }
+.jt-statement-sum > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--jt-card-border); }
+.jt-statement-sum > div:last-child { border-bottom: 0; }
+.jt-statement-sum small { color: var(--jt-muted); }
+.jt-statement-due { background: #334155; color: #fff; font-weight: 700; }
+.jt-statement td, .jt-statement th { overflow-wrap: anywhere; }
+@media print { .jt-noprint { display: none !important; } .jt-statement-due { background: #fff !important; color: #000 !important; border-top: 2px solid #000; } }
+
+/* Printable statement header and footer (v1.13.0) */
+.jt-stmt-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--jt-card-border); margin-bottom: 0.75rem; }
+.jt-stmt-company { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.9rem; min-width: 0; overflow-wrap: anywhere; }
+.jt-stmt-logo { max-height: 3.5rem; max-width: 9rem; object-fit: contain; }
+.jt-stmt-name { font-weight: 700; font-size: 1.05rem; }
+.jt-stmt-who { text-align: right; font-size: 0.9rem; min-width: 0; overflow-wrap: anywhere; }
+.jt-stmt-title { font-weight: 700; font-size: 1.25rem; }
+.jt-stmt-totals { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.9rem; margin-bottom: 0.75rem; }
+.jt-stmt-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 2rem; margin-top: 2.5rem; padding-top: 0.5rem; border-top: 1px solid var(--jt-card-border); }
+.jt-stmt-foot-cell { min-width: 7rem; }
+@media print { .jt-statement { font-size: 0.78rem; } .jt-stmt-foot { margin-top: 3rem; border-top-color: #000; } .jt-stmt-head { border-bottom-color: #000; } }
+
+/* Who owes whom, under TOTAL DUE (v1.15.1) */
+.jt-statement-dir { font-weight: 600; background: #f1f5f9; }
+.jt-statement-dir-carrier_owes { color: #15803d; }
+.jt-statement-dir-company_owes { color: #b45309; }
+@media print { .jt-statement-dir { background: #fff !important; color: #000 !important; border-top: 1px solid #000; } }
+
+.jt-prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Amounts never break across lines in the statement and invoice tables (v1.17.1); the table scrolls inside its box on a phone instead. */
+.jt-statement th.text-end, .jt-statement td.text-end { white-space: nowrap; overflow-wrap: normal; }
+
+/* Typed invoice: wide line table that scrolls on a phone */
+.jt-inv-lines { min-width: 1180px; }
+.jt-inv-lines td { padding: .2rem .25rem; }
+.jt-inv-lines .form-control { min-width: 5.5rem; }
+.jt-inv-lines .jt-inv-num { min-width: 5rem; max-width: 6.5rem; }
+
+/* The company logo in the menu (uploaded in Settings) */
+.jt-brand-logo { max-height: 2.4rem; max-width: 11rem; object-fit: contain; background: #fff; border-radius: .4rem; padding: .2rem .4rem; }
+.jt-totals-panel > summary { list-style: none; cursor: pointer; }
+
+/* Dashboard Overview and Recent Invoices (like the old application's dashboard) */
+.jt-ovw { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 1rem; border-radius: .9rem; color: #fff; text-decoration: none; box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .12); transition: filter .15s, transform .15s; }
+a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); transform: translateY(-1px); }
+.jt-ovw-n { font-size: 2.4rem; font-weight: 700; line-height: 1.1; }
+.jt-ovw-l { font-size: .9rem; opacity: .95; }
+.jt-ovw-blue { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+.jt-ovw-green { background: linear-gradient(135deg, #15803d, #4ade80); }
+.jt-ovw-purple { background: linear-gradient(135deg, #7e22ce, #a855f7); }
+.jt-recent { display: block; padding: .75rem 1rem; margin-bottom: .5rem; background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-left: 4px solid #3b82f6; border-radius: .5rem; color: inherit; text-decoration: none; }
+.jt-recent:hover { background: var(--bs-tertiary-bg); color: inherit; }
+.jt-recent-di { border-left-color: #16a34a; }
+.jt-recent-title { font-weight: 600; }
+.jt-recent-badge { display: inline-block; padding: .05rem .55rem; margin-right: .4rem; border-radius: 1rem; font-size: .75rem; font-weight: 700; color: #fff; background: #1d4ed8; }
+.jt-recent-di .jt-recent-badge { background: #16a34a; }
+.jt-recent-sub { font-size: .85rem; color: var(--bs-secondary-color); }
+
+/* A type-or-pick box (Carrier, Driver name, Broker): a chevron that is always there, so it is plain that a list can be picked from */
+.jt-combo { position: relative; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; background-size: 16px; }
+.jt-combo::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; top: 0; width: 2.4rem; height: 100%; cursor: pointer; }
+
+/* v1.53.0 (client: "I need to freeze the header"): on the trip sheets the column titles (Job #, Date, Activity, ...) stay in view while
+   the entries scroll. The table scrolls inside its own box (both ways) so its header can stick to the top of that box. */
+.jt-sticky-head {
+    max-height: calc(100vh - 9rem);
+    overflow: auto;
+}
+.jt-sticky-head > table > thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: #fff;
+    box-shadow: inset 0 -1px 0 var(--jt-card-border, #dee2e6);
+}
+@media print {
+    .jt-sticky-head { max-height: none; overflow: visible; }
+    .jt-sticky-head > table > thead th { position: static; }
+}
+
+/* v1.61.0: a trip entry ticked "Remove" (taken off the trip when the form is saved) */
+.jt-row-removed > td { opacity: 0.45; text-decoration: line-through; }
+.jt-row-removed > td:first-child { opacity: 1; text-decoration: none; }
+
+/* v1.66.0 (temporary): Settings "What's new" date and the What's new page */
+.jt-w-date { max-width: 14rem; }
+.jt-changelog h2 { font-size: 1.05rem; margin: 0; }
+.jt-changelog ul { padding-left: 1.25rem; margin-bottom: 0.5rem; }
+.jt-changelog li { margin-bottom: 0.35rem; }
+.jt-changelog code { font-size: 0.85em; }
